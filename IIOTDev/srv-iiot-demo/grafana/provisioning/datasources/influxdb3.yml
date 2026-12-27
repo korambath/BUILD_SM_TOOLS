@@ -1,0 +1,36 @@
+# Grafana data sources for InfluxDB 3 Core (auto-provisioned at startup).
+# $INFLUX_TOKEN / $INFLUX_DATABASE are read from the Grafana container env.
+apiVersion: 1
+
+datasources:
+  # SQL (Flight SQL over gRPC) - used by the provisioned dashboard
+  - name: InfluxDB3 (SQL)
+    uid: influxdb3-sql
+    type: influxdb
+    access: proxy
+    url: http://influxdb3:8181
+    isDefault: true
+    editable: true
+    jsonData:
+      version: SQL
+      dbName: $INFLUX_DATABASE
+      insecureGrpc: true
+    secureJsonData:
+      token: $INFLUX_TOKEN
+
+  # InfluxQL (v1 compatibility API) - lets you reuse classic InfluxDB 1.x
+  # queries such as:  SELECT mean("temperature") FROM "bme280sensor"
+  #                   WHERE $timeFilter GROUP BY time($__interval)
+  - name: InfluxDB3 (InfluxQL)
+    uid: influxdb3-influxql
+    type: influxdb
+    access: proxy
+    url: http://influxdb3:8181
+    editable: true
+    jsonData:
+      version: InfluxQL
+      dbName: $INFLUX_DATABASE
+      httpMode: POST
+      httpHeaderName1: Authorization
+    secureJsonData:
+      httpHeaderValue1: Bearer $INFLUX_TOKEN
